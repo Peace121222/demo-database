@@ -8,10 +8,6 @@ export class UpdateScoreRequestDto {
 
   @IsNotEmpty()
   @IsString()
-  public readonly eventId!: string;
-
-  @IsNotEmpty()
-  @IsString()
   public readonly actionType!: string;
 
   @IsNotEmpty()

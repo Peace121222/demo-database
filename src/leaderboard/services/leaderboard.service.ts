@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { Redis } from 'ioredis';
-import { ActivityService } from 'src/activity/services';
 import { UpdateScoreInterface } from '../interfaces';
+import { ActivityService } from '../../activity/services';
 
 @Injectable()
 export class LeaderboardService {
@@ -35,6 +35,33 @@ export class LeaderboardService {
       .catch();
   }
 
+  public async getUserRank(eventId: string, userId: string): Promise<any> {
+    const score = await this.redis.zscore(
+      `challenge:${eventId}:leaderboard`,
+      userId,
+    );
+    const rank = await this.redis.zrevrank(
+      `challenge:${eventId}:leaderboard`,
+      userId,
+    );
+
+    return {
+      userId,
+      score: score ? parseFloat(score) : 0,
+      rank: rank !== null ? rank + 1 : null,
+    };
+  }
+
+  public async getFullProfileCache(userId: string): Promise<any> {
+    const profile = await this.redis.hgetall(`user:${userId}`);
+    const recentActivities = await this.redis.lrange(`recent:${userId}`, 0, 9);
+
+    return {
+      profile,
+      recentActivities: recentActivities.map((log): any => JSON.parse(log)),
+    };
+  }
+
   public async getTopPlayers(
     eventId: string,
     topN: number = 20,
@@ -45,7 +72,6 @@ export class LeaderboardService {
       topN - 1,
       'WITHSCORES',
     );
-
     const results = [];
     for (let i = 0; i < top.length; i += 2) {
       results.push({
