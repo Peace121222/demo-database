@@ -1,0 +1,13 @@
+version: '3.8'
+services:
+  redis:
+    image: redis:alpine
+    ports:
+      - '6379:6379'
+    container_name: demo_redis
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    ports:
+      - '5540:5540'
+    container_name: demo_redisinsight
