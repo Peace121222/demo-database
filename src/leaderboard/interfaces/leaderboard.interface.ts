@@ -4,3 +4,9 @@ export interface UpdateScoreInterface {
   actionType: string;
   scoreChange: number;
 }
+
+export interface ProfileCacheInterface {
+  username: string;
+  avatar: string;
+  totalScore: string;
+}
