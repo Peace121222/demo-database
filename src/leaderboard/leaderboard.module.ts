@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ActivityModule } from 'src/activity/activity.module';
 import { LeaderboardController } from './controllers';
 import { LeaderboardService } from './services';
+import { ActivityModule } from '../activity/activity.module';
+import { UserModule } from '../user/user.module';
 
 @Module({
-  imports: [ActivityModule],
+  imports: [ActivityModule, UserModule],
   controllers: [LeaderboardController],
   providers: [LeaderboardService],
   exports: [LeaderboardService],

@@ -1,10 +1,7 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
-import {
-  LeaderboardEntryDto,
-  UpdateScoreRequestDto,
-} from '../dtos/leaderboard.dto';
-import { LeaderboardService } from '../services/leaderboard.service';
+import { UpdateScoreRequestDto, LeaderboardEntryDto } from '../dtos';
+import { LeaderboardService } from '../services';
 
 @Controller('leaderboards')
 export class LeaderboardController {
@@ -18,22 +15,24 @@ export class LeaderboardController {
     await this.leaderboardService.updateScore({ ...updateScoreDto, eventId });
   }
 
-  @Get('/:eventId')
+  @Get('/:scope')
   public async getTop(
-    @Param('eventId') eventId: string,
+    @Param('scope') scope: string,
+    @Query('id') id?: string,
   ): Promise<LeaderboardEntryDto[]> {
-    const topPlayers = await this.leaderboardService.getTopPlayers(eventId);
+    const topPlayers = await this.leaderboardService.getTopPlayers(scope, id);
     return plainToInstance(LeaderboardEntryDto, topPlayers, {
       excludeExtraneousValues: true,
     });
   }
 
-  @Get('/:eventId/ranks/:userId')
+  @Get('/:scope/ranks/:userId')
   public async getUserRank(
-    @Param('eventId') eventId: string,
+    @Param('scope') scope: string,
     @Param('userId') userId: string,
+    @Query('id') id?: string,
   ): Promise<any> {
-    return this.leaderboardService.getUserRank(eventId, userId);
+    return this.leaderboardService.getUserRank(scope, userId, id);
   }
 
   @Get('/profiles/:userId')
