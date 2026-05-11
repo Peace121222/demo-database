@@ -16,6 +16,9 @@ export class Activity {
 
   @Prop({ required: true })
   public scoreChange!: number;
+
+  createdAt!: Date;
+  updatedAt!: Date;
 }
 
 export const ActivitySchema = SchemaFactory.createForClass(Activity);
